@@ -1,67 +1,52 @@
-# 🌱 Time-Series Crop Growth Analysis
+# Time-Series Crop Growth Analysis
 
-## 📌 Project Overview
+A computer-vision pipeline that turns a sequence of crop images into structured growth metrics over time. Each image is reduced to interpretable vegetation features, and changes between consecutive images are classified into growth trends with plain-language insights.
 
-Monitoring crop growth over time is essential for assessing plant health, identifying stress patterns, and enabling data-driven agricultural decisions.
+## How it works
 
-This project implements a **time-series data analysis pipeline** that processes sequential crop images, extracts vegetation-related features, and analyzes growth trends across time.  
-The emphasis is on **data science fundamentals, feature engineering, and structured data outputs**, rather than black-box modeling.
+1. **Feature extraction** (`src/feature_extraction.py`) — for each image in `data/`, computes:
+   - **green ratio** — the share of pixels that fall in the vegetation-green range, and
+   - **brightness** — mean image brightness, normalised to 0–1.
 
----
+   Results are written to `outputs/crop_metrics.csv`, converting unstructured images into a clean tabular time series.
+2. **Trend analysis** (`src/trend_analysis.py`) — compares green ratio between consecutive images and labels each step **Healthy**, **Stable**, or **Critical**, with a short insight (for example, flagging declining growth as possible stress or disease). Output: `outputs/crop_metrics_trend.csv`.
+3. **Standalone analysis** (`src/crop_analysis.py`) — an alternative single-script version that uses HSV colour-space thresholding for green detection and prints metrics and trend classifications directly.
 
-## 🧠 Key Concepts & Skills Demonstrated
+## Tech stack
 
-- Time-Series Analysis  
-- Feature Engineering from Image Data  
-- Image-to-Tabular Data Transformation  
-- Trend Classification Logic  
-- DataFrame-based Pipelines using Python  
+- Python
+- OpenCV (image loading, colour-space conversion, thresholding)
+- NumPy, pandas, Matplotlib
 
----
+## Setup and run
 
-## ⭐ Project Highlights
+```bash
+pip install -r requirements.txt
+cd src
+python feature_extraction.py
+python trend_analysis.py
+```
 
-- Designed a **time-series pipeline** to analyze crop growth using sequential image data  
-- Converted **unstructured image inputs into structured CSV datasets**  
-- Implemented **feature extraction logic** to compute vegetation-related metrics  
-- Built **trend analysis logic** to classify growth as Healthy, Stable, or Critical  
-- Generated **interpretable insights** from temporal changes in crop metrics  
-- Created outputs suitable for **visualization, ML modeling, and cloud pipelines**  
+Scripts use paths relative to `src/` (`../data`, `../outputs`), so run them from inside that folder. To analyse your own sequence, replace the images in `data/` with sequentially named photos of the same crop.
 
----
+## Project structure
 
-## 🗂 Project Structure
+```
+data/                       # Sequential crop images (growth-1.jpg … growth-4.jpg)
+src/
+  feature_extraction.py     # Images → crop_metrics.csv
+  trend_analysis.py         # Metrics → trend labels and insights
+  crop_analysis.py          # Standalone HSV-based analysis
+outputs/
+  crop_metrics.csv
+  crop_metrics_trend.csv
+requirements.txt
+```
 
-    Time-series-crop-analysis/
-    ├── data/
-    ├── src/
-    │   ├── feature_extraction.py
-    │   └── trend_analysis.py
-    ├── outputs/
-    │   ├── crop_metrics.csv
-    │   └── crop_metrics_trend.csv
-    ├── requirements.txt
-    ├── README.md
-    └── .gitignore
+## Notes
 
----
-
-📊 Outputs
-
-crop_metrics.csv — Extracted vegetation metrics
-
-crop_metrics_trend.csv — Metrics with trend classification and insights
+The emphasis is on transparent feature engineering rather than black-box modelling: every number in the output CSV can be traced back to a simple, explainable image measurement, which makes the results easy to validate and a good foundation for later ML or dashboard work.
 
 ---
 
-🔮 Future Enhancements
-
-Growth-stage-aware trend logic
-
-Machine learning-based health prediction
-
-Visualization dashboards
-
-Cloud-based data pipeline
-
-
+**Author:** Subhika S — [GitHub](https://github.com/subhika-ai) · [Portfolio](https://subhika-ai.github.io/)
